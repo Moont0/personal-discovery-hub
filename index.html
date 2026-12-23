@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17243a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Personal Discovery Hub</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#202532;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0}header{background:#17243a;color:white;padding:22px max(18px,calc((100% - 1120px)/2))}
+header h1{margin:0 0 6px;font-size:23px}header p{margin:0;color:#c8d2e2;font-size:13px}
+main{max-width:1120px;margin:22px auto;padding:0 16px;display:grid;gap:16px}
+.panel{background:white;border:1px solid #e1e6ef;border-radius:14px;padding:17px;box-shadow:0 2px 8px #18243a08}
+h2{font-size:17px;margin:0 0 13px}.muted{color:#687386;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}input,select,textarea{width:100%;border:1px solid #cfd6e2;border-radius:8px;padding:10px;font:inherit;background:#fff;color:#202532}
+textarea{min-height:66px;resize:vertical}.full{grid-column:1/-1}
+button,.btn{border:0;border-radius:8px;padding:10px 13px;background:#245db5;color:white;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block;font-size:13px}
+button.secondary,.btn.secondary{background:#e9eef7;color:#24344e}button.danger{background:#a83c45}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.notice{background:#fff8e8;border:1px solid #f0dfb5;padding:10px 12px;border-radius:9px;font-size:12px;color:#6d5420;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f5f7fb;border-radius:10px;padding:12px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#687386}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:9px;margin-bottom:12px}
+.item{border:1px solid #e2e7ef;border-radius:11px;padding:13px;margin-top:10px}
+.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item h3{font-size:15px;margin:0 0 5px;overflow-wrap:anywhere}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.pill{background:#edf2fa;color:#3d5272;border-radius:20px;padding:3px 8px;font-size:11px}
+.itemmeta{font-size:12px;color:#657186;line-height:1.6}.item a{overflow-wrap:anywhere}
+.smallbtn{padding:7px 9px;font-size:12px}.empty{text-align:center;color:#778196;padding:28px}
+footer{text-align:center;color:#778196;font-size:11px;padding:5px 0 25px}
+@media(max-width:650px){main{margin:12px auto;gap:12px}.panel{padding:14px}.grid,.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.itemtop{display:block}button,.btn{min-height:44px;flex:1}input,select,textarea{font-size:16px;min-height:44px}header{padding:18px 16px}}
+</style>
+</head>
+<body>
+<header><h1>Personal Discovery Hub</h1><p>个人内容发现中心 · 手动发现、整理、去重与偏好管理</p></header>
+<main>
+<section class="panel">
+ <h2>发现入口</h2>
+ <div class="grid">
+  <div class="full"><label for="query">搜索关键词</label><input id="query" placeholder="例如：创作者名称、拍摄风格、作品标题（不含个人隐私信息）"></div>
+ </div>
+ <div class="actions">
+  <button id="google">Google 搜索</button><button id="bing" class="secondary">Bing 搜索</button>
+  <button id="reddit" class="secondary">Reddit 搜索</button>
+ </div>
+ <p class="muted">仅打开公开网页搜索结果；本工具不会抓取网页、绕过访问限制或下载媒体。</p>
+</section>
+
+<section class="panel">
+ <h2>添加到个人资源库</h2>
+ <div class="notice">仅记录成年人自愿制作并由权利人授权公开发布的作品或创作者官方页面。不要录入、保存或传播偷拍、泄露、未经同意的私密影像，或年龄无法确认的内容。</div>
+ <form id="entryForm" class="grid" style="margin-top:13px">
+  <div><label for="title">作品 / 页面标题 *</label><input id="title" required maxlength="160" placeholder="填写公开页面标题"></div>
+  <div><label for="creator">创作者 / 发布账号</label><input id="creator" maxlength="100" placeholder="公开使用的创作者名称"></div>
+  <div class="full"><label for="url">官方来源链接 *</label><input id="url" type="url" required placeholder="https://..."></div>
+  <div><label for="platform">平台</label><select id="platform"><option>创作者官方主页</option><option>OnlyFans</option><option>Fansly</option><option>ManyVids</option><option>Reddit 公开讨论</option><option>X 公开账号</option><option>其他公开网站</option></select></div>
+  <div><label for="kind">记录类型</label><select id="kind"><option>创作者主页</option><option>作品页面</option><option>作品介绍 / 讨论</option></select></div>
+  <div><label for="quality">公开标注画质</label><select id="quality"><option>未知</option><option>720p</option><option>1080p</option><option>1440p</option><option>4K</option></select></div>
+  <div><label for="duration">时长（可选）</label><input id="duration" placeholder="例如 12 分钟"></div>
+  <div class="full"><label for="tags">标签（逗号分隔）</label><input id="tags" placeholder="例如：独立创作, 手持拍摄, 自然风格"></div>
+  <div><label for="rating">个人匹配评分</label><select id="rating"><option value="0">未评分</option><option value="1">1 - 不喜欢</option><option value="2">2 - 一般</option><option value="3">3 - 还不错</option><option value="4">4 - 喜欢</option><option value="5">5 - 非常喜欢</option></select></div>
+  <div><label for="status">收藏状态</label><select id="status"><option>待查看</option><option>已查看</option><option>已收藏</option><option>不再推荐</option></select></div>
+  <div class="full"><label for="notes">备注</label><textarea id="notes" placeholder="记录公开页面信息、授权核验情况或自己的偏好反馈；不要记录他人真实身份等敏感信息。"></textarea></div>
+  <div class="full"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input id="consent" type="checkbox" style="width:auto;margin-top:3px" required>我确认该记录指向成年人自愿发布、具有合法授权的公开页面，且不涉及偷拍、泄露或未经同意的私密内容。</label></div>
+  <div class="full actions"><button type="submit">保存记录</button><button type="reset" class="secondary">清空表单</button></div>
+ </form>
+ <p id="formMsg" class="muted" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+ <h2>资源概览</h2>
+ <div class="stats">
+  <div class="stat"><b id="total">0</b><span>总记录</span></div>
+  <div class="stat"><b id="saved">0</b><span>已收藏</span></div>
+  <div class="stat"><b id="rated">0</b><span>已评分</span></div>
+  <div class="stat"><b id="creators">0</b><span>创作者数</span></div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>我的资源库</h2>
+ <div class="toolbar">
+  <input id="filterText" placeholder="搜索标题、创作者、标签、备注">
+  <select id="filterStatus"><option value="">全部状态</option><option>待查看</option><option>已查看</option><option>已收藏</option><option>不再推荐</option></select>
+  <select id="sort"><option value="new">最近添加</option><option value="rating">评分优先</option><option value="title">标题 A-Z</option></select>
+ </div>
+ <div class="actions" style="margin:0 0 10px">
+  <button id="export">导出 JSON 备份</button><button id="csv" class="secondary">导出 CSV</button>
+  <button id="importBtn" class="secondary">导入 JSON</button><input id="importFile" type="file" accept="application/json,.json" hidden>
+  <button id="clearAll" class="danger">清空本地数据</button>
+ </div>
+ <div id="records"></div>
+</section>
+<footer>数据仅保存在当前浏览器的 IndexedDB 中。清除浏览器网站数据或更换设备前，请先导出备份。</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const DB='personalDiscoveryHub', STORE='items', $=id=>document.getElementById(id);
+let db;
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function put(x){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(x);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
+function del(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
+function normURL(raw){try{const u=new URL(raw);if(!['http:','https:'].includes(u.protocol))return null;u.hash='';['utm_source','utm_medium','utm_campaign','utm_term','utm_content','fbclid','gclid'].forEach(k=>u.searchParams.delete(k));u.hostname=u.hostname.toLowerCase();if(u.pathname.length>1)u.pathname=u.pathname.replace(/\/+$/,'');return u.toString();}catch{return null;}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"';}
+async function render(){
+ const data=await all();$('total').textContent=data.length;$('saved').textContent=data.filter(x=>x.status==='已收藏').length;$('rated').textContent=data.filter(x=>x.rating>0).length;$('creators').textContent=new Set(data.map(x=>x.creator.trim()).filter(Boolean)).size;
+ const q=$('filterText').value.trim().toLowerCase(),st=$('filterStatus').value,sort=$('sort').value;
+ let rows=data.filter(x=>(!st||x.status===st)&&(!q||[x.title,x.creator,x.tags.join(' '),x.notes,x.platform].join(' ').toLowerCase().includes(q)));
+ rows.sort(sort==='rating'?(a,b)=>b.rating-a.rating:sort==='title'?(a,b)=>a.title.localeCompare(b.title): (a,b)=>b.created-a.created);
+ $('records').innerHTML=rows.length?rows.map(x=>`<article class="item"><div class="itemtop"><div><h3>${esc(x.title)}</h3><div class="itemmeta">${esc(x.creator||'未填写创作者')} · ${esc(x.platform)} · ${esc(x.kind)}</div></div><strong>${x.rating?('★'.repeat(x.rating)+'☆'.repeat(5-x.rating)):'未评分'}</strong></div><div class="pills">${x.tags.map(t=>`<span class="pill">${esc(t)}</span>`).join('')}<span class="pill">${esc(x.status)}</span><span class="pill">${esc(x.quality)}</span></div><div class="itemmeta">${esc(x.duration||'时长未知')} · 添加于 ${new Date(x.created).toLocaleDateString()}<br><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">打开原始公开页面 ↗</a>${x.notes?'<br>备注：'+esc(x.notes):''}</div><div class="actions"><button class="smallbtn secondary" data-edit="${esc(x.id)}">编辑状态/评分</button><button class="smallbtn danger" data-delete="${esc(x.id)}">删除</button></div></article>`).join(''):'<div class="empty">暂无记录。可以先通过上方搜索入口发现公开页面，再手动添加。</div>';
+}
+$('entryForm').addEventListener('submit',async e=>{
+ e.preventDefault();const url=normURL($('url').value);if(!url){$('formMsg').textContent='链接无效：请使用 http 或 https 公开网页地址。';return;}
+ const data=await all();if(data.some(x=>x.normalizedUrl===url)){$('formMsg').textContent='发现重复链接：该页面已在资源库中。';return;}
+ const item={id:crypto.randomUUID(),title:$('title').value.trim(),creator:$('creator').value.trim(),url,normalizedUrl:url,platform:$('platform').value,kind:$('kind').value,quality:$('quality').value,duration:$('duration').value.trim(),tags:$('tags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean).slice(0,20),rating:Number($('rating').value),status:$('status').value,notes:$('notes').value.trim(),created:Date.now()};
+ await put(item);$('entryForm').reset();$('formMsg').textContent='已保存。数据仅保存在当前浏览器。';await render();
+});
+$('records').addEventListener('click',async e=>{
+ const id=e.target.dataset.delete;if(id){if(confirm('确定删除这条记录？')){await del(id);await render();}return;}
+ const edit=e.target.dataset.edit;if(edit){const x=(await all()).find(y=>y.id===edit);if(!x)return;const status=prompt('修改状态：待查看 / 已查看 / 已收藏 / 不再推荐',x.status);if(status===null)return;if(!['待查看','已查看','已收藏','不再推荐'].includes(status)){alert('状态不在允许范围内');return;}const rating=prompt('评分 0-5',String(x.rating));if(rating===null)return;const n=Number(rating);if(!Number.isInteger(n)||n<0||n>5){alert('评分必须是 0 到 5 的整数');return;}x.status=status;x.rating=n;await put(x);await render();}
+});
+['filterText','filterStatus','sort'].forEach(id=>$(id).addEventListener(id==='filterText'?'input':'change',render));
+function search(base){const q=$('query').value.trim();if(!q){alert('请先输入关键词');return;}window.open(base+encodeURIComponent(q),'_blank','noopener,noreferrer');}
+$('google').onclick=()=>search('https://www.google.com/search?q=');
+$('bing').onclick=()=>search('https://www.bing.com/search?q=');
+$('reddit').onclick=()=>search('https://www.reddit.com/search/?q=');
+$('export').onclick=async()=>download('discovery-backup.json',JSON.stringify({version:1,exportedAt:new Date().toISOString(),items:await all()},null,2),'application/json');
+$('csv').onclick=async()=>{const d=await all(),keys=['title','creator','url','platform','kind','quality','duration','tags','rating','status','notes','created'];const lines=[keys.join(','),...d.map(x=>keys.map(k=>csvCell(Array.isArray(x[k])?x[k].join('|'):x[k])).join(','))];download('discovery-records.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text()),items=Array.isArray(obj)?obj:obj.items;if(!Array.isArray(items))throw Error('格式不正确');let count=0;const old=await all();for(const x of items){const url=normURL(x.url||'');if(!url||!x.title||old.some(y=>y.normalizedUrl===url))continue;await put({...x,id:crypto.randomUUID(),url,normalizedUrl:url,created:Number(x.created)||Date.now(),tags:Array.isArray(x.tags)?x.tags:[]});count++;}alert(`导入完成：新增 ${count} 条，重复或无效记录已跳过。`);await render();}catch(err){alert('导入失败：'+err.message);}e.target.value='';};
+$('clearAll').onclick=async()=>{if(!confirm('这会永久删除当前浏览器中的全部记录。建议先导出备份。确定继续？'))return;await new Promise((res,rej)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).clear();r.onsuccess=res;r.onerror=()=>rej(r.error);});await render();};
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+openDB().then(x=>{db=x;render();}).catch(e=>{document.body.insertAdjacentHTML('beforeend','<p style="padding:20px;color:#a22">无法打开本地数据库。请使用较新的浏览器，并通过本地网页服务器或 HTTPS 打开此文件。</p>');console.error(e);});
+})();
+</script>
+</body>
+</html>
